@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tools 索引（228 個）· BIM_MCP</title>
-<meta property="og:title" content="RevitMCP Tools 索引：228 個執行層工具">
-<meta property="og:description" content="228 個 MCP 工具 × 唯讀/寫入標註 × 來源模組。Tool 是執行層，方法在 Domain、編排在 Skill。">
+<title>Tools 索引（229 個）· BIM_MCP</title>
+<meta property="og:title" content="RevitMCP Tools 索引：229 個執行層工具">
+<meta property="og:description" content="229 個 MCP 工具 × 唯讀/寫入標註 × 來源模組。Tool 是執行層，方法在 Domain、編排在 Skill。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@300;400;600;700;800&display=swap">
@@ -89,16 +89,16 @@
 </nav>
 
 <header class="bim-hero">
-  <div class="bim-hero-eyebrow">TOOLS INDEX <span class="accent">228 個</span></div>
+  <div class="bim-hero-eyebrow">TOOLS INDEX <span class="accent">229 個</span></div>
   <h1 class="bim-hero-title">Tools · <span class="accent">執行層</span><br>模型上真正被動到的那一下</h1>
-  <p class="bim-hero-sub">Tool 是<strong>執行</strong>。它不決定方法，也不決定順序——方法在 <a href="domain-index.html">Domain</a>，順序在 <a href="skills-index.html">Skill</a>。這一頁把 228 個工具攤開，讓你看得到「有什麼」以及「哪些會動到模型」。</p>
+  <p class="bim-hero-sub">Tool 是<strong>執行</strong>。它不決定方法，也不決定順序——方法在 <a href="domain-index.html">Domain</a>，順序在 <a href="skills-index.html">Skill</a>。這一頁把 229 個工具攤開，讓你看得到「有什麼」以及「哪些會動到模型」。</p>
 </header>
 
 <section class="bim-section">
   <h2 class="bim-section-title">先看懂三個標記</h2>
   <p>每張卡右上角的標記來自工具自己宣告的 <code>annotations</code>，不是這一頁另外標的——閘門 <code>9-1</code> 會驗證它們與程式碼一致。</p>
   <ul>
-    <li><strong>唯讀</strong>（99 個）——只讀不寫。跑錯了不會留下痕跡，可以放心探索。</li>
+    <li><strong>唯讀</strong>（100 個）——只讀不寫。跑錯了不會留下痕跡，可以放心探索。</li>
     <li><strong>會寫入</strong>（126 個）——會在 Transaction 裡改模型，但不刪除既有內容。可以 Undo，但會進 Revit 的復原堆疊。</li>
     <li><strong>破壞性</strong>（3 個）——刪除或不可逆地取代既有內容：<code>curate_mep_sizes · dedup_detail_elements_in_view · delete_element</code>。這份名單是白名單，程式碼裡多一個就會被閘門擋下。</li>
   </ul>
@@ -119,14 +119,14 @@
         <tr><td><strong>E</strong></td><td>法規檢核</td><td class="num">13</td><td>排煙、偵煙、樓梯——有法源、有判準的檢查。</td></tr>
         <tr><td><strong>F</strong></td><td>視圖與圖紙</td><td class="num">40</td><td>建視圖、裁剪、圖紙配置、視埠定位、跨專案複製。</td></tr>
         <tr><td><strong>G</strong></td><td>標註與詳圖</td><td class="num">26</td><td>尺寸、詳圖元件、填充區域、圖例、明細表、文字。</td></tr>
-        <tr><td><strong>H</strong></td><td>視覺化</td><td class="num">31</td><td>上色、覆寫、隱藏顯示，也含材質與 Type 建構。</td></tr>
+        <tr><td><strong>H</strong></td><td>視覺化</td><td class="num">32</td><td>上色、覆寫、隱藏顯示，也含材質與 Type 建構。</td></tr>
     </tbody>
   </table>
-  <p style="color:var(--text-muted);font-size:13px;">分類是 51 個來源模組的一個分割——每個模組恰好屬於一類，八類加總等於 228。這一頁由 <code>registerRevitTools()</code> 產生，不是手寫的。</p>
+  <p style="color:var(--text-muted);font-size:13px;">分類是 51 個來源模組的一個分割——每個模組恰好屬於一類，八類加總等於 229。這一頁由 <code>registerRevitTools()</code> 產生，不是手寫的。</p>
 </section>
 
 <section class="bim-section">
-  <h2 class="bim-section-title">228 個工具 · 依用途分組</h2>
+  <h2 class="bim-section-title">229 個工具 · 依用途分組</h2>
 
     <div class="cat-header">A · 基礎與查詢（32 個）</div>
     <p class="cat-blurb">讀模型、找元素、問參數，多數工作的第一步；也包含少數寫入型前置工具（如載入共用參數檔 load_shared_parameters）。</p>
@@ -2115,7 +2115,7 @@
         <div class="tool-desc">自動同步所有詳圖元件的類型參數（詳圖圖號、圖說名稱）與其所在圖紙的編號和名稱。僅更新類型名稱已匹配圖紙編號的元件，不會影響共用標準詳圖。</div>
       </div>
     </div>
-    <div class="cat-header">H · 視覺化（31 個）</div>
+    <div class="cat-header">H · 視覺化（32 個）</div>
     <p class="cat-blurb">上色、覆寫、隱藏顯示——把分析結果畫回模型上；也涵蓋材質與 Type 建構（含綠建材材質）。</p>
     <div class="tool-card" id="assign_existing_material" data-tool="assign_existing_material">
       <div>
@@ -2275,6 +2275,16 @@
       </div>
       <div>
         <div class="tool-desc">讀取材質「圖形」頁籤的設定：是否使用彩現外觀著色、著色顏色、透明度，以及表面／切割的前景與背景填充樣式與顏色。作用在目前作用中的文件；要讀連結檔的材質，須先把該連結檔開成作用文件。</div>
+      </div>
+    </div>
+    <div class="tool-card" id="get_painted_areas" data-tool="get_painted_areas">
+      <div>
+        <div class="tool-name">get_painted_areas</div>
+        <div class="tool-flags"><span class="tool-badge readonly">唯讀</span></div>
+        <div class="tool-module">material-graphics-tools</div>
+      </div>
+      <div>
+        <div class="tool-desc">讀取元件面上的「油漆」（Document.Paint 塗上的材料）面積，依材料與元件彙總，單位 m²。並列逐面加總（含分割面區域）與官方 GetMaterialArea(id, true) 兩種值。兩者都是實體面面積：門窗開口、Join Geometry 切掉的部分會扣；牆對牆 L/T 接合的接觸帶不扣。</div>
       </div>
     </div>
     <div class="tool-card" id="get_types_by_category" data-tool="get_types_by_category">
@@ -2438,7 +2448,7 @@
     <a href="../index.html" class="bim-footer-btn">回 BIM_MCP 首頁</a>
   </div>
   <p>BIM_MCP · reference / tools-index</p>
-  <p style="font-size:11px;color:var(--text-faint);margin-top:6px;">228 個 MCP 工具完整索引，由 registerRevitTools() 產生；唯讀/寫入標註取自工具自身 annotations。</p>
+  <p style="font-size:11px;color:var(--text-faint);margin-top:6px;">229 個 MCP 工具完整索引，由 registerRevitTools() 產生；唯讀/寫入標註取自工具自身 annotations。</p>
 </footer>
 
 <script src="../shared.js"></script>
