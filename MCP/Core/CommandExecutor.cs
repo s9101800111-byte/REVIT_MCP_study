@@ -312,6 +312,10 @@ namespace RevitMCP.Core
                         result = GetMaterialGraphics(parameters);
                         break;
 
+                    case "get_painted_areas":
+                        result = GetPaintedAreas(parameters);
+                        break;
+
                     case "set_material_graphics":
                         result = SetMaterialGraphics(parameters);
                         break;
