@@ -22,6 +22,11 @@
     <PackageReference Include="ClosedXML" Version="0.102.3" />
   </ItemGroup>
 
+  <!-- execute_csharp：Roslyn 在 Revit 內即時編譯 AI 程式碼。只用於 .NET 8（Revit 2025+），舊版無法卸載組件 -->
+  <ItemGroup Condition="'$(RevitVersion)' &gt;= '2025'">
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
+  </ItemGroup>
+
   <ItemGroup>
     <Resource Include="Resources\icon-32-on.png" />
     <Resource Include="Resources\icon-32-off.png" />

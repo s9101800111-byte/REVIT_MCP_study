@@ -101,6 +101,9 @@ export const OVERRIDE: Record<string, ClassificationHints> = {
     export_smoke_review_excel: { readOnlyHint: true, destructiveHint: false },
     // 讀外部 Excel、寫 Revit 模型：同名 Drafting View 預設先刪後建（overwrite 預設 true）→ 破壞性寫入
     import_excel_to_drafting_views: { readOnlyHint: false, destructiveHint: true },
+    // 執行 AI 寫的任意 C#：可刪除元件。雖然整批包在 TransactionGroup、Ctrl+Z 一步還原，
+    // 能做什麼取決於送進來的程式碼，對 host 必須誠實標示為破壞性
+    execute_csharp: { readOnlyHint: false, destructiveHint: true },
     // 讀模型、寫系統暫存圖檔（預設用完即刪），不異動 Revit 模型 → 同 export_* 歸類為唯讀
     capture_view_image: { readOnlyHint: true, destructiveHint: false },
 

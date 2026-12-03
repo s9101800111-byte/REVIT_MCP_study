@@ -29,7 +29,7 @@ CATEGORIES = [
     ("A", "基礎與查詢",
      "讀模型、找元素、問參數，也含少數寫入前置（載入共用參數）。",
      "讀模型、找元素、問參數，多數工作的第一步；也包含少數寫入型前置工具（如載入共用參數檔 load_shared_parameters）。",
-     ["base-tools", "document-tools"]),
+     ["base-tools", "document-tools", "script-tools"]),
     ("B", "建模與構件",
      "產生或修改實體構件：牆、柱、樑、帷幕、地形、IFC 同步。",
      "產生或修改實體構件：牆、柱、樑、帷幕、地形、IFC 同步。",
