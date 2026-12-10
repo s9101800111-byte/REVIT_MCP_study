@@ -25,6 +25,12 @@ namespace RevitMCP.Core
     {
         private readonly UIApplication _uiApp;
 
+        // === 自動出圖排版快取變數 (Static Cache) ===
+        private static BoundingBoxXYZ _cachedLayoutBoundary = null;
+        private static ElementId _cachedTitleBlockId = null;
+        private static ElementId _cachedSourceSheetId = null;
+        private static string _cachedLayoutDocKey = null; // 設定邊界時的文件識別（PathName，空則 Title）
+
         public CommandExecutor(UIApplication uiApp)
         {
             _uiApp = uiApp ?? throw new ArgumentNullException(nameof(uiApp));
@@ -937,6 +943,14 @@ namespace RevitMCP.Core
                         result = AdjustSectionDatums(parameters);
                         break;
 
+                    // === 視圖樣板篩選器覆寫同步模組 ===
+                    case "get_template_filter_overrides":
+                        result = GetTemplateFilterOverrides(parameters);
+                        break;
+                    case "copy_template_filter_overrides":
+                        result = CopyTemplateFilterOverrides(parameters);
+                        break;
+
                     // === 樓板坡度分析（Issue #45, 原作者 yunchen-kt）===
                     case "analyze_floor_slopes":
                         result = FloorSlopeAnalyzer.Run(_uiApp.ActiveUIDocument.Document, parameters);
@@ -1022,9 +1036,41 @@ namespace RevitMCP.Core
                         result = DiagnoseCurtainWallElevationDirections(parameters);
                         break;
 
+                    // === 自動出圖排版模組 ===
+                    case "set_layout_boundary":
+                        result = SetLayoutBoundary(parameters);
+                        break;
+                    case "auto_layout_sheets":
+                        result = AutoLayoutSheets(parameters);
+                        break;
+
                     // === MEP 風管系統 (Stage 1) ===
                     case "create_duct_system":
                         result = CreateDuctSystem(parameters);
+                        break;
+
+                    // === 避難路徑法規檢核（未經實機驗證）===
+                    case "audit_room_egress":
+                        result = EgressAuditService.ExecuteEgressAudit(_uiApp.ActiveUIDocument.Document, parameters);
+                        break;
+                    case "generate_egress_sheet_note":
+                        result = EgressSheetNoteService.GenerateEgressSheetNote(_uiApp.ActiveUIDocument.Document, parameters);
+                        break;
+
+                    case "rfa_get_document_info":
+                        result = RfaGetDocumentInfo(parameters);
+                        break;
+                    case "rfa_create_reference_plane":
+                        result = RfaCreateReferencePlane(parameters);
+                        break;
+                    case "rfa_create_extrusion":
+                        result = RfaCreateExtrusion(parameters);
+                        break;
+                    case "rfa_add_parameter":
+                        result = RfaAddParameter(parameters);
+                        break;
+                    case "rfa_set_family_type":
+                        result = RfaSetFamilyType(parameters);
                         break;
 
                     case "get_model_snapshot":
@@ -1050,6 +1096,45 @@ namespace RevitMCP.Core
                         break;
                     case "clear_review_markers":
                         result = ClearReviewMarkers(parameters);
+                        break;
+                    case "rfa_create_dimension":
+                        result = RfaCreateDimension(parameters);
+                        break;
+                    case "rfa_align_to_reference_plane":
+                        result = RfaAlignToReferencePlane(parameters);
+                        break;
+                    case "rfa_create_sweep":
+                        result = RfaCreateSweep(parameters);
+                        break;
+                    case "rfa_create_blend":
+                        result = RfaCreateBlend(parameters);
+                        break;
+                    case "rfa_create_reference_line":
+                        result = RfaCreateReferenceLine(parameters);
+                        break;
+
+                    // 剖面尺寸標註／踏板編號照另一張圖重做，見 Commands/CommandExecutor.StairAnnotations.cs
+                    case "get_view_dimension_references":
+                        result = GetViewDimensionReferences(parameters);
+                        break;
+                    case "get_linked_stairs":
+                        result = GetLinkedStairs(parameters);
+                        break;
+                    case "get_element_faces_in_view":
+                        result = GetElementFacesInView(parameters);
+                        break;
+                    case "create_dimensions_from_references":
+                        result = CreateDimensionsFromReferences(parameters);
+                        break;
+                    case "create_stair_tread_numbers":
+                        result = CreateStairTreadNumbers(parameters);
+                        break;
+                    // 新建圖紙並放視圖（可照範本圖紙），見 Commands/CommandExecutor.SheetCreate.cs
+                    case "create_sheet_with_views":
+                        result = CreateSheetWithViews(parameters);
+                        break;
+                    case "set_viewport_title_position":
+                        result = SetViewportTitlePosition(parameters);
                         break;
 
                     default:

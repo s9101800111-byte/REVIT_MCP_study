@@ -42,6 +42,9 @@ namespace RevitMCP.Core
             if (cads.Count == 0) throw new Exception("目前視圖中找不到任何 CAD 連結或匯入");
 
             var layerNames = new HashSet<string>();
+            // 每圖層線段數：與 CollectLayerLines（preview_dwg_beams 的 rawLineCount）同一收集規則——
+            // Line 算 1 段；PolyLine 每個長度 > 0.005 ft 的相鄰頂點算 1 段（零長略過）；其餘幾何不計。
+            var lineCounts = new Dictionary<string, int>();
             var opts = new Options { ComputeReferences = true, View = vp };
 
             foreach (var cad in cads)
@@ -59,7 +62,18 @@ namespace RevitMCP.Core
                         if (obj.GraphicsStyleId == ElementId.InvalidElementId) continue;
                         var gs = doc.GetElement(obj.GraphicsStyleId) as GraphicsStyle;
                         if (gs?.GraphicsStyleCategory == null) continue;
-                        layerNames.Add(gs.GraphicsStyleCategory.Name);
+                        string lname = gs.GraphicsStyleCategory.Name;
+                        layerNames.Add(lname);
+                        int segs = 0;
+                        if (obj is Line) segs = 1;
+                        else if (obj is PolyLine plc)
+                        {
+                            var pts = plc.GetCoordinates();
+                            for (int i = 0; i < pts.Count - 1; i++)
+                                if (pts[i].DistanceTo(pts[i + 1]) > 0.005) segs++;
+                        }
+                        lineCounts.TryGetValue(lname, out int prev);
+                        lineCounts[lname] = prev + segs;
                     }
                 }
             }
@@ -77,6 +91,7 @@ namespace RevitMCP.Core
                 cadCount = cads.Count,
                 layerCount = sortedLayers.Count,
                 layers = sortedLayers,
+                layerDetails = sortedLayers.Select(l => new { name = l, lineCount = lineCounts.TryGetValue(l, out int c) ? c : 0 }).ToList(),
                 suggestedLayer = suggested
             };
         }
@@ -95,7 +110,13 @@ namespace RevitMCP.Core
             var xBeams = beams.Where(b => b.IsXAligned).ToList();
             var yBeams = beams.Where(b => b.IsYAligned).ToList();
 
-            return new
+            // 提案：@sx89514（issue #150）。選填，預設 false；false 時回傳形狀與舊版完全相同。
+            bool includeGeometry = p["includeGeometry"]?.Value<bool>() ?? false;
+            // 為避免原始線段過多造成回應過大的上限（選填，預設 5000；0 = 不限制）。僅在 includeGeometry 時有效。
+            int maxRawLines = p["maxRawLines"]?.Value<int>() ?? 5000;
+            if (maxRawLines < 0) throw new Exception("maxRawLines 不可為負數（0 = 不限制）");
+
+            var summary = new
             {
                 layerName = layerName,
                 totalBeams = beams.Count,
@@ -108,6 +129,32 @@ namespace RevitMCP.Core
                     isX = b.IsXAligned,
                     isY = b.IsYAligned
                 })
+            };
+            if (!includeGeometry) return summary;
+
+            // includeGeometry：回傳全部中心線與原始線段。Revit 內部單位為英尺，這裡統一換成公釐
+            // （座標來自 GetInstanceGeometry，與建樑/建牆使用的專案座標系相同）。
+            Func<double, double> mm = v => Math.Round(v * FtMm, 1);
+            var rawSource = (maxRawLines > 0 ? lines.Take(maxRawLines) : lines).ToList();
+            return new
+            {
+                summary.layerName,
+                summary.totalBeams,
+                summary.xAlignedCount,
+                summary.yAlignedCount,
+                summary.otherCount,
+                summary.sampleBeams,
+                centerlines = beams.Select(b => new {
+                    sx = mm(b.StartPoint.X), sy = mm(b.StartPoint.Y),
+                    ex = mm(b.EndPoint.X), ey = mm(b.EndPoint.Y),
+                    width_mm = Math.Round(b.WidthMm, 1)
+                }).ToList(),
+                rawLineCount = lines.Count,
+                rawLinesTruncated = rawSource.Count < lines.Count,
+                rawLines = rawSource.Select(l => new[] {
+                    mm(l.GetEndPoint(0).X), mm(l.GetEndPoint(0).Y),
+                    mm(l.GetEndPoint(1).X), mm(l.GetEndPoint(1).Y)
+                }).ToList()
             };
         }
 
@@ -362,7 +409,8 @@ namespace RevitMCP.Core
                 bool isY = (angle >= 75 && angle <= 105);
 
                 int bestPair = -1;
-                double bestDist = 2000 * MmFt; 
+                // 上限由下方的 100–2500 mm 範圍檢查決定；原本起始值 2000 mm 讓 2000–2500 mm 的配對永遠選不到。
+                double bestDist = double.MaxValue;
                 
                 for (int j = i + 1; j < lines.Count; j++)
                 {
