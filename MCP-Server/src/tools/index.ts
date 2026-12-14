@@ -34,6 +34,7 @@ import { listSeedsTools } from "./list-seeds-tools.js";
 import { dimensionTypeTools } from "./dimension-type-tools.js";
 import { legendViewTools } from "./legend-view-tools.js";
 import { dwgBeamTools } from "./dwg-beam-tools.js";
+import { dwgAuditTools } from "./dwg-audit-tools.js";
 import { cadBlockPlacementTools } from "./cad-block-placement-tools.js";
 import { structureTools } from "./structure-tools.js";
 import { parallelSectionTools } from "./parallel-section-tools.js";
@@ -71,6 +72,7 @@ import { cameraManagerTools } from "./camera-manager-tools.js";
 import { materialGraphicsTools } from "./material-graphics-tools.js";
 import { scriptTools } from "./script-tools.js";
 import { rfaFamilyTools } from "./rfa-family-tools.js";
+import { pickTools } from "./pick-tools.js";
 
 /**
  * 診斷與環境層工具：擷取畫面、填充樣式查詢、視圖範圍、連結顯示設定、文件操作、相機位置、材質圖形。
@@ -85,16 +87,18 @@ const DIAGNOSTIC_TOOLS = [
     documentTools,
     cameraTools,
     materialGraphicsTools,
+    // 互動點選不屬任何專業領域，任何流程都可能要使用者指定位置或元件
+    pickTools,
 ];
 
 /**
  * Profile 對照表：每個 profile 包含哪些模組
  */
 const PROFILE_MODULES: Record<string, Tool[][]> = {
-    full: [baseTools, wallTools, roomTools, corridorAnalysisTools, visualizationTools, scheduleTools, mepTools, curtainWallTools, smokeExhaustTools, smokeDetectorTools, parallelSectionTools, STAIR_COMPLIANCE_TOOLS, sheetTools, detailComponentTools, openingTypeTools, dimensionTools, dependentViewTools, dwgColumnTools, dwgBeamTools, cadBlockPlacementTools, cadLinkTools, clashTools, doorWindowLegendTools, listSeedsTools, dimensionTypeTools, legendViewTools, structureTools, gradingTools, detailCopyTools, scopeBoxTools, viewCropBoxTools, textNoteTools, titleblockAlignTools, viewCreationTools, viewportPositionTools, crossDocumentTools, legendTools, scaffoldTools, viewDuplicateTools, fillRegionTools, ifcStructuralSyncTools, tagsTools, gridTools, cameraManagerTools, modelReviewTools, areaFormulaTools, numberingTools, rfaFamilyTools, templateFilterTools, stairAnnotationTools, sheetCreateTools, egressAuditTools, scriptTools],
-    architect: [baseTools, wallTools, roomTools, corridorAnalysisTools, visualizationTools, scheduleTools, curtainWallTools, parallelSectionTools, STAIR_COMPLIANCE_TOOLS, sheetTools, detailComponentTools, openingTypeTools, dimensionTools, dependentViewTools, dwgColumnTools, dwgBeamTools, cadLinkTools, doorWindowLegendTools, listSeedsTools, dimensionTypeTools, legendViewTools, gradingTools, detailCopyTools, scopeBoxTools, viewCropBoxTools, textNoteTools, titleblockAlignTools, viewCreationTools, viewportPositionTools, crossDocumentTools, legendTools, scaffoldTools, viewDuplicateTools, fillRegionTools, tagsTools, gridTools, cameraManagerTools, modelReviewTools, areaFormulaTools, numberingTools, rfaFamilyTools, templateFilterTools, stairAnnotationTools, sheetCreateTools, egressAuditTools],
+    full: [baseTools, wallTools, roomTools, corridorAnalysisTools, visualizationTools, scheduleTools, mepTools, curtainWallTools, smokeExhaustTools, smokeDetectorTools, parallelSectionTools, STAIR_COMPLIANCE_TOOLS, sheetTools, detailComponentTools, openingTypeTools, dimensionTools, dependentViewTools, dwgColumnTools, dwgBeamTools, dwgAuditTools, cadBlockPlacementTools, cadLinkTools, clashTools, doorWindowLegendTools, listSeedsTools, dimensionTypeTools, legendViewTools, structureTools, gradingTools, detailCopyTools, scopeBoxTools, viewCropBoxTools, textNoteTools, titleblockAlignTools, viewCreationTools, viewportPositionTools, crossDocumentTools, legendTools, scaffoldTools, viewDuplicateTools, fillRegionTools, ifcStructuralSyncTools, tagsTools, gridTools, cameraManagerTools, modelReviewTools, areaFormulaTools, numberingTools, rfaFamilyTools, templateFilterTools, stairAnnotationTools, sheetCreateTools, egressAuditTools, scriptTools],
+    architect: [baseTools, wallTools, roomTools, corridorAnalysisTools, visualizationTools, scheduleTools, curtainWallTools, parallelSectionTools, STAIR_COMPLIANCE_TOOLS, sheetTools, detailComponentTools, openingTypeTools, dimensionTools, dependentViewTools, dwgColumnTools, dwgBeamTools, dwgAuditTools, cadLinkTools, doorWindowLegendTools, listSeedsTools, dimensionTypeTools, legendViewTools, gradingTools, detailCopyTools, scopeBoxTools, viewCropBoxTools, textNoteTools, titleblockAlignTools, viewCreationTools, viewportPositionTools, crossDocumentTools, legendTools, scaffoldTools, viewDuplicateTools, fillRegionTools, tagsTools, gridTools, cameraManagerTools, modelReviewTools, areaFormulaTools, numberingTools, rfaFamilyTools, templateFilterTools, stairAnnotationTools, sheetCreateTools, egressAuditTools],
     mep: [baseTools, mepTools, scheduleTools, visualizationTools, smokeExhaustTools, smokeDetectorTools, parallelSectionTools, cadBlockPlacementTools, clashTools, modelReviewTools, rfaFamilyTools],
-    structural: [baseTools, wallTools, visualizationTools, dwgColumnTools, dwgBeamTools, clashTools, structureTools, gradingTools, ifcStructuralSyncTools, tagsTools, gridTools, modelReviewTools, rfaFamilyTools],
+    structural: [baseTools, wallTools, visualizationTools, dwgColumnTools, dwgBeamTools, dwgAuditTools, clashTools, structureTools, gradingTools, ifcStructuralSyncTools, tagsTools, gridTools, modelReviewTools, rfaFamilyTools],
     "fire-safety": [baseTools, roomTools, corridorAnalysisTools, visualizationTools, smokeExhaustTools, smokeDetectorTools, egressAuditTools],
 };
 

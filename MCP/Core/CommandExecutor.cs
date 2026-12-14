@@ -327,6 +327,10 @@ namespace RevitMCP.Core
                         result = CreateFloorAreaFormula(parameters);
                         break;
 
+                    case "create_wall_outline_area":
+                        result = CreateWallOutlineArea(parameters);
+                        break;
+
                     case "get_room_surface_areas":
                         result = GetRoomSurfaceAreas(parameters);
                         break;
@@ -532,6 +536,10 @@ namespace RevitMCP.Core
                         result = JoinWallTops(parameters);
                         break;
 
+                    case "adjust_wall_tops_to_structure":
+                        result = AdjustWallTopsToStructure(parameters);
+                        break;
+
                     case "create_wall_sweeps":
                         result = CreateWallSweeps(parameters);
                         break;
@@ -544,6 +552,10 @@ namespace RevitMCP.Core
 
                     case "unjoin_element_joins":
                         result = UnjoinElementJoins(parameters);
+                        break;
+
+                    case "join_element_geometry":
+                        result = JoinElementGeometry(parameters);
                         break;
 
                     case "check_exterior_wall_openings":
@@ -584,6 +596,15 @@ namespace RevitMCP.Core
 
                     case "get_selected_elements":
                         result = GetSelectedElements();
+                        break;
+
+                    // 互動點選（CommandExecutor.Pick.cs）：停在 UI 執行緒等使用者點
+                    case "pick_points":
+                        result = PickPoints(parameters);
+                        break;
+
+                    case "pick_elements":
+                        result = PickElements(parameters);
                         break;
 
                     case "get_connector_info":
@@ -771,6 +792,9 @@ namespace RevitMCP.Core
                         result = ListFamilySymbols(parameters);
                         break;
 
+                    case "renumber_opening_type_marks":
+                        result = RenumberOpeningTypeMarks(parameters);
+                        break;
                     // === 門窗型別批次建立模組 ===
                     case "create_opening_types":
                         result = CreateOpeningTypes(parameters);
@@ -805,6 +829,10 @@ namespace RevitMCP.Core
                         break;
                     case "move_text_notes_in_views":
                         result = MoveTextNotesInViews(parameters);
+                        break;
+
+                    case "batch_replace_text":
+                        result = BatchReplaceText(parameters);
                         break;
                     case "hide_elements":
                         result = HideElements(parameters);
@@ -909,6 +937,16 @@ namespace RevitMCP.Core
                         result = DwgBeamExecutor.CreateBeamsFromDwg(_uiApp.ActiveUIDocument.Document, parameters);
                         break;
 
+                    // === DWG 翻模稽核（唯讀，比對核心在 dwg_audit_worker.py）===
+                    case "audit_dwg_import":
+                        result = DwgAuditExecutor.AuditDwgImport(_uiApp.ActiveUIDocument.Document, parameters);
+                        break;
+
+                    // === DWG 結構尺寸表 → CSV（唯讀，解析在 size_table_worker.py）===
+                    case "export_dwg_size_table":
+                        result = DwgSizeTableExecutor.ExportDwgSizeTable(_uiApp.ActiveUIDocument.Document, parameters);
+                        break;
+
                     // === 連結模型與碰撞偵測模組 ===
                     case "get_linked_models":
                         result = GetLinkedModels();
@@ -968,6 +1006,12 @@ namespace RevitMCP.Core
                         break;
 
                     // === 結構構架自動端點對齊/切齊 ===
+                    case "create_beams_between_columns":
+                        result = CreateBeamsBetweenColumns(parameters);
+                        break;
+                    case "create_floors_from_beams":
+                        result = CreateFloorsFromBeams(parameters);
+                        break;
                     case "align_structural_framing":
                         result = AlignStructuralFraming(parameters);
                         break;
